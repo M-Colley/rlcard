@@ -157,12 +157,17 @@ class NFSPAgent(object):
 
         Args:
             ts (list): A list of 5 elements that represent the transition.
+
+        Returns:
+            sl_loss (float): The average SL loss or `None` if not trained.
         '''
         self._rl_agent.feed(ts)
         self.total_t += 1
         if self.total_t>0 and len(self._reservoir_buffer) >= self._min_buffer_size_to_learn and self.total_t%self._train_every == 0:
             sl_loss  = self.train_sl()
             print('\rINFO - Step {}, sl-loss: {}'.format(self.total_t, sl_loss), end='')
+            return sl_loss
+        return None
 
     def step(self, state):
         ''' Returns the action to be taken.

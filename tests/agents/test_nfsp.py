@@ -45,3 +45,41 @@ class TestNFSP(unittest.TestCase):
 
             ts = [{'obs': np.random.random_sample((2,)), 'legal_actions': {0: None, 1: None}}, np.random.randint(2), 0, {'obs': np.random.random_sample((2,)), 'legal_actions': {0: None, 1: None}, 'raw_legal_actions': ['call', 'raise']}, True]
             agent.feed(ts)
+
+    def test_feed_returns_sl_loss(self):
+        agent = NFSPAgent(num_actions=2,
+                          state_shape=[2],
+                          hidden_layers_sizes=[10, 10],
+                          reservoir_buffer_capacity=20,
+                          anticipatory_param=1.0,
+                          batch_size=4,
+                          train_every=2,
+                          min_buffer_size_to_learn=4,
+                          q_replay_memory_size=20,
+                          q_replay_memory_init_size=4,
+                          q_batch_size=4,
+                          q_mlp_layers=[10, 10],
+                          device=torch.device('cpu'))
+
+        losses = []
+        for _ in range(6):
+            agent.sample_episode_policy()
+            state = {
+                'obs': np.random.random_sample((2,)),
+                'legal_actions': {0: None, 1: None},
+            }
+            action = agent.step(state)
+            next_state = {
+                'obs': np.random.random_sample((2,)),
+                'legal_actions': {0: None, 1: None},
+                'raw_legal_actions': ['call', 'raise'],
+            }
+            loss = agent.feed([state, action, 0, next_state, True])
+            losses.append(loss)
+
+        self.assertIsNone(losses[0])
+        self.assertIsNone(losses[1])
+        self.assertIsNone(losses[2])
+        self.assertIsInstance(losses[3], float)
+        self.assertIsNone(losses[4])
+        self.assertIsInstance(losses[5], float)
