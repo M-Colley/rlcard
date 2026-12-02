@@ -68,6 +68,20 @@ class TestMahjongMethods(unittest.TestCase):
         success = game.step_back()
         self.assertEqual(success, False)
 
+    def test_step_back_preserves_dealer_and_finishes(self):
+        game = Game(allow_step_back=True)
+        game.np_random.seed(0)
+        state, _ = game.init_game()
+        action = game.get_legal_actions(state)[0]
+        game.step(action)
+        game.step_back()
+        self.assertIs(game.round.dealer, game.dealer)
+        while not game.is_over():
+            state = game.get_state(game.get_player_id())
+            actions = game.get_legal_actions(state)
+            game.step(actions[0])
+        self.assertTrue(game.is_over())
+
     def test_player_get_player_id(self):
         player = Player(0, np.random.RandomState())
         self.assertEqual(0, player.get_player_id())

@@ -61,9 +61,9 @@ class MahjongGame:
         '''
         # First snapshot the current state
         if self.allow_step_back:
-            hist_dealer = deepcopy(self.dealer)
-            hist_round = deepcopy(self.round)
-            hist_players = deepcopy(self.players)
+            hist_dealer, hist_players, hist_round = deepcopy(
+                (self.dealer, self.players, self.round)
+            )
             self.history.append((hist_dealer, hist_players, hist_round))
         self.round.proceed_round(self.players, action)
         state = self.get_state(self.round.current_player)
